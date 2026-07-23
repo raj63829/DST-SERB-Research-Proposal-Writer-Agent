@@ -1,0 +1,24 @@
+# Core web framework
+Django>=5.0,<6.1
+
+# NLP / RAG / embeddings (see proposal/embeddings.py for design rationale)
+scikit-learn>=1.4
+
+# PDF generation (Module 9)
+reportlab>=4.1
+
+# Optional: production DB driver (only needed if you switch settings.py
+# DATABASES to MySQL, as documented there)
+# mysqlclient>=2.2
+
+# Optional: heavier RAG stack referenced in the original spec.
+# Swap these in to replace the TF-IDF based VectorIndex in
+# proposal/embeddings.py with true dense embeddings + a real vector index.
+# sentence-transformers>=2.6
+# faiss-cpu>=1.8
+# chromadb>=0.5
+
+# Optional: fuller NLP pipeline (spaCy/NLTK) to replace the lightweight
+# rule-based tokenizer/keyword-extractor in proposal/nlp_utils.py
+# spacy>=3.7
+# nltk>=3.8

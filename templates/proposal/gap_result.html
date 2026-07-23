@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Research Gap Analysis | DST/SERB Proposal Agent{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="badge bg-purple text-white fw-semibold mb-1" style="background: var(--accent-purple);">Module 4 — Research Gap Finder</span>
+        <h2 class="fw-bold mb-0">Identified Research Gaps</h2>
+        <p class="text-muted mb-0">Cross-referenced against {{ retrieved|length }} relevant papers retrieved for <strong>"{{ research.title }}"</strong>.</p>
+    </div>
+    <a href="{% url 'proposal:generate_proposal' research.id %}" class="btn btn-primary-gradient">
+        <i class="bi bi-magic me-1"></i>Generate Full Proposal
+    </a>
+</div>
+
+<div class="custom-card p-4 p-md-5 mb-4 border-start border-4 border-warning">
+    <h4 class="fw-bold text-dark mb-3"><i class="bi bi-search-heart me-2 text-warning"></i>Literature Gap Analysis Output</h4>
+    <div class="bg-light p-4 rounded-3 text-secondary lh-lg fs-6 shadow-sm border" style="white-space: pre-line;">{{ gap.gap_text }}</div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <a href="{% url 'proposal:literature_search' research.id %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Literature Search
+    </a>
+    <a href="{% url 'proposal:generate_proposal' research.id %}" class="btn btn-primary-gradient px-4 py-2">
+        Proceed to Module 5: Proposal &amp; Budget Generator <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+</div>
+{% endblock %}
+

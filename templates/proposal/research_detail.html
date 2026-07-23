@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ research.title }} | DST/SERB Proposal Agent{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="badge bg-secondary-subtle text-dark border me-2">{{ research.domain }}</span>
+        <span class="text-muted small">Submitted {{ research.created_at|date:"d M Y" }}</span>
+        <h2 class="fw-bold text-dark mt-1 mb-0">{{ research.title }}</h2>
+    </div>
+    <form method="post" action="{% url 'proposal:generate_proposal' research.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary-gradient shadow-sm">
+            {% if proposal %}<i class="bi bi-arrow-clockwise me-1"></i>Regenerate Proposal{% else %}<i class="bi bi-lightning-fill me-1 text-warning"></i>Generate Full Proposal{% endif %}
+        </button>
+    </form>
+</div>
+
+<div class="custom-card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Research Idea Specifications</h5>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <p class="mb-2"><strong>Keywords:</strong> <span class="badge bg-light text-dark border">{{ research.keywords }}</span></p>
+            <p class="mb-2"><strong>Problem Statement:</strong></p>
+            <div class="bg-light p-3 rounded-3 text-secondary border small">{{ research.problem_statement }}</div>
+        </div>
+        <div class="col-md-6">
+            <p class="mb-2"><strong>Objectives:</strong></p>
+            <ul class="mb-2 small">
+                {% for o in research.objective_list %}
+                    <li>{{ o }}</li>
+                {% endfor %}
+            </ul>
+            <p class="mb-0"><strong>Expected Outcome:</strong></p>
+            <div class="bg-light p-3 rounded-3 text-secondary border small">{{ research.expected_outcome }}</div>
+        </div>
+    </div>
+</div>
+
+<h5 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2 text-primary"></i>Agent Processing Modules</h5>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <a href="{% url 'proposal:literature_search' research.id %}" class="text-decoration-none">
+            <div class="custom-card p-4 h-100">
+                <span class="badge bg-primary-subtle text-primary fw-semibold mb-2">Module 3</span>
+                <h5 class="fw-bold text-dark mb-1"><i class="bi bi-book me-2 text-primary"></i>Literature Search</h5>
+                <p class="text-muted small mb-0">{{ searches.count }} search(es) executed via RAG retriever.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4">
+        <a href="{% url 'proposal:find_gap' research.id %}" class="text-decoration-none">
+            <div class="custom-card p-4 h-100">
+                <span class="badge bg-purple text-white fw-semibold mb-2" style="background: var(--accent-purple);">Module 4</span>
+                <h5 class="fw-bold text-dark mb-1"><i class="bi bi-search-heart me-2 text-purple"></i>Research Gap Finder</h5>
+                <p class="text-muted small mb-0">{{ gaps.count }} NLP gap analysis executed.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-4">
+        <a href="{% if proposal %}{% url 'proposal:proposal_detail' research.id %}{% else %}{% url 'proposal:generate_proposal' research.id %}{% endif %}" class="text-decoration-none">
+            <div class="custom-card p-4 h-100">
+                <span class="badge bg-success-subtle text-success fw-semibold mb-2">Modules 5–9</span>
+                <h5 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-pdf me-2 text-success"></i>Full Proposal Agent</h5>
+                <p class="text-muted small mb-0">
+                    {% if proposal %}Drafted &bull; Quality Score: <strong>{{ proposal.quality_score }}/100</strong>{% else %}Click to run end-to-end proposal synthesis{% endif %}
+                </p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}
+

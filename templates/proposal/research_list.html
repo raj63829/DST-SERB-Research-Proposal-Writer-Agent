@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Research Proposals | DST/SERB Proposal Agent{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">My Research Ideas &amp; Proposals</h2>
+        <p class="text-muted mb-0">Manage all your research submissions and generated DST/SERB proposal drafts.</p>
+    </div>
+    <a href="{% url 'proposal:research_create' %}" class="btn btn-primary-gradient shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>New Research Idea
+    </a>
+</div>
+
+{% if research_items %}
+<div class="custom-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Domain</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in research_items %}
+                <tr>
+                    <td>
+                        <a href="{% url 'proposal:research_detail' r.id %}" class="fw-semibold text-decoration-none text-dark">
+                            {{ r.title }}
+                        </a>
+                    </td>
+                    <td><span class="badge bg-secondary-subtle text-dark border">{{ r.domain }}</span></td>
+                    <td class="text-muted small">{{ r.created_at|date:"d M Y" }}</td>
+                    <td>
+                        {% if r.proposal %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-check-circle me-1"></i>Generated ({{ r.proposal.quality_score }}/100)
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Drafting</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'proposal:research_detail' r.id %}" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-folder2-open me-1"></i>Details
+                        </a>
+                        {% if r.proposal %}
+                        <a href="{% url 'proposal:proposal_pdf' r.id %}" class="btn btn-sm btn-accent-teal">
+                            <i class="bi bi-download me-1"></i>PDF
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="custom-card p-5 text-center">
+    <i class="bi bi-folder-x fs-1 text-muted d-block mb-3"></i>
+    <h5 class="fw-bold">No research ideas submitted yet</h5>
+    <p class="text-muted mb-4">Start by submitting your research topic and problem statement.</p>
+    <a href="{% url 'proposal:research_create' %}" class="btn btn-primary-gradient">
+        <i class="bi bi-plus-circle me-1"></i>Submit Your First Idea
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+

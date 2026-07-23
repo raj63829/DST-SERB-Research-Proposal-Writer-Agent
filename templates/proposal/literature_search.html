@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Literature Search | DST/SERB Proposal Agent{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">Module 3 — Literature Search &amp; RAG Retriever</span>
+        <h2 class="fw-bold mb-0">Retrieved Research Papers</h2>
+        <p class="text-muted mb-0">Semantic retrieval over paper corpus for <strong>"{{ research.title }}"</strong>.</p>
+    </div>
+    <a href="{% url 'proposal:find_gap' research.id %}" class="btn btn-primary-gradient">
+        Analyze Research Gaps <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+</div>
+
+<div class="custom-card p-4 mb-4">
+    <form method="post" class="row g-2 align-items-center">
+        {% csrf_token %}
+        <div class="col-md-9">
+            {{ form.query }}
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-accent-teal w-100 py-2">
+                <i class="bi bi-search me-1"></i> Re-Run Semantic Search
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="mb-3 d-flex align-items-center justify-content-between">
+    <h5 class="fw-bold text-dark mb-0">Top Relevant Matches (Cosine Similarity)</h5>
+    <span class="badge bg-light text-dark border"><i class="bi bi-lightning-charge-fill me-1 text-warning"></i>Vector Index active</span>
+</div>
+
+{% if results %}
+  <div class="row g-3">
+  {% for r in results %}
+    <div class="col-12">
+        <div class="custom-card p-4">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="fw-bold text-dark mb-1">{{ r.paper.title }}</h5>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 px-3 py-2">
+                    <i class="bi bi-bar-chart-fill me-1"></i>Score: {{ r.score }}
+                </span>
+            </div>
+            <p class="text-muted small mb-2">
+                <i class="bi bi-people me-1"></i>{{ r.paper.authors }} &bull;
+                <i class="bi bi-calendar3 me-1"></i>{{ r.paper.year }} &bull;
+                <span class="badge bg-secondary-subtle text-dark border">{{ r.paper.domain }}</span>
+                {% if r.paper.doi %}&bull; <span class="text-primary"><i class="bi bi-link-45deg"></i>DOI: {{ r.paper.doi }}</span>{% endif %}
+            </p>
+            <p class="mb-0 text-secondary bg-light p-3 rounded-3 border-start border-4 border-primary small">
+                {{ r.paper.abstract }}
+            </p>
+        </div>
+    </div>
+  {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-warning p-4">
+    <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>No matching papers found for this query. Run <code>python manage.py seed_papers</code> to populate sample research literature corpus.
+  </div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <a href="{% url 'proposal:research_detail' research.id %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Research Idea
+    </a>
+    <a href="{% url 'proposal:find_gap' research.id %}" class="btn btn-primary-gradient px-4">
+        Proceed to Module 4: Research Gap Finder <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+</div>
+{% endblock %}
+

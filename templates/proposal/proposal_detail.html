@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load proposal_extras %}
+
+{% block title %}Proposal Output | {{ research.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+            <i class="bi bi-patch-check-fill me-1"></i>Proposal Generation Complete
+        </span>
+        <h2 class="fw-bold text-dark mb-1">{{ research.title }}</h2>
+        <p class="text-muted mb-0 small">
+            Engine: <strong>{% if proposal.generated_by_llm %}LLM API (Gemini/GPT){% else %}Template NLP Engine (Offline Mode){% endif %}</strong> &bull;
+            Updated {{ proposal.updated_at|date:"d M Y, H:i" }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="post" action="{% url 'proposal:recheck_quality' research.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-clockwise me-1"></i>Recheck Quality
+            </button>
+        </form>
+        <a href="{% url 'proposal:proposal_pdf' research.id %}" class="btn btn-primary-gradient shadow-sm">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i>Export DST/SERB PDF
+        </a>
+    </div>
+</div>
+
+<!-- Quality Scorecard Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-4">
+        <div class="custom-card p-4 text-center h-100 d-flex flex-column justify-content-center">
+            <div class="score-badge-circle mb-3 {% if proposal.quality_score >= 85 %}score-high{% elif proposal.quality_score >= 65 %}score-medium{% else %}score-low{% endif %}">
+                {{ proposal.quality_score }}
+            </div>
+            <h6 class="fw-bold mb-1">Quality Score</h6>
+            <span class="badge bg-light text-dark border px-3 py-1">{{ proposal.quality_report_json.verdict }}</span>
+        </div>
+    </div>
+
+    <div class="col-lg-9 col-md-8">
+        <div class="custom-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clipboard-data me-2 text-primary"></i>Module 8: Quality Checker Breakdown</h6>
+            <div class="row g-3">
+                {% for key, val in proposal.quality_report_json.breakdown.items %}
+                <div class="col-md-4 col-6">
+                    <div class="p-2 bg-light rounded-3 border">
+                        <small class="text-muted text-capitalize d-block mb-1">{{ key|replace_underscore }}</small>
+                        <div class="fw-bold text-dark">{{ val }} / {{ proposal.quality_report_json.max_breakdown|get_item:key }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if proposal.quality_report_json.issues %}
+                <hr class="my-3">
+                <div class="small text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i><strong>Quality Improvement Suggestions:</strong>
+                    <ul class="mb-0 mt-1 ps-3">
+                        {% for issue in proposal.quality_report_json.issues %}
+                            <li>{{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Module 5: Proposal Sections -->
+<div class="custom-card p-4 mb-4">
+    <h4 class="fw-bold text-dark mb-4"><i class="bi bi-file-text me-2 text-primary"></i>Module 5: Drafted Proposal Sections</h4>
+
+    <div class="accordion" id="proposalAccordion">
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secAbstract">
+                    1. Abstract
+                </button>
+            </h2>
+            <div id="secAbstract" class="accordion-collapse collapse show" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.abstract }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secIntro">
+                    2. Introduction
+                </button>
+            </h2>
+            <div id="secIntro" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.introduction }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secProblem">
+                    3. Problem Statement
+                </button>
+            </h2>
+            <div id="secProblem" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.problem_statement }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secObj">
+                    4. Objectives
+                </button>
+            </h2>
+            <div id="secObj" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.objectives }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secMethod">
+                    5. Methodology
+                </button>
+            </h2>
+            <div id="secMethod" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.methodology }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secInnov">
+                    6. Innovation / Novelty
+                </button>
+            </h2>
+            <div id="secInnov" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.innovation }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secOutcomes">
+                    7. Expected Outcomes
+                </button>
+            </h2>
+            <div id="secOutcomes" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.expected_outcomes }}</div>
+            </div>
+        </div>
+
+        <div class="accordion-item border-0 mb-3 rounded-3 shadow-sm overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold text-dark bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#secRef">
+                    8. References
+                </button>
+            </h2>
+            <div id="secRef" class="accordion-collapse collapse" data-bs-parent="#proposalAccordion">
+                <div class="accordion-body text-secondary lh-lg" style="white-space: pre-line;">{{ proposal.references }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modules 6 & 7: Budget & Timeline -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="custom-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-currency-rupee me-2 text-success"></i>Module 6: Budget Estimate</h5>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">DST/SERB Heads</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th class="text-end">Cost (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in proposal.budget_json %}
+                        <tr>
+                            <td class="fw-medium">{{ item.item }}</td>
+                            <td><span class="badge bg-secondary-subtle text-dark border">{{ item.category }}</span></td>
+                            <td class="text-end fw-semibold">₹{{ item.cost|floatformat:0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr class="fw-bold fs-6">
+                            <td colspan="2">Total Grant Budget</td>
+                            <td class="text-end text-success">₹{{ proposal.total_budget|floatformat:0 }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="custom-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>Module 7: Timeline &amp; Gantt Schedule</h5>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Month-by-Month</span>
+            </div>
+
+            <div class="vstack gap-2">
+                {% for item in proposal.timeline_json %}
+                <div>
+                    <div class="d-flex justify-content-between small fw-semibold text-muted mb-1">
+                        <span>Phase {{ item.month }}: {{ item.activity }}</span>
+                        <span>Month {{ item.month }}</span>
+                    </div>
+                    <div class="gantt-track">
+                        <div class="gantt-bar" style="width: {% widthratio item.month proposal.timeline_json|length 100 %}%;">
+                            Month {{ item.month }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center my-4">
+    <a href="{% url 'proposal:proposal_pdf' research.id %}" class="btn btn-primary-gradient btn-lg px-5 py-3 shadow">
+        <i class="bi bi-file-earmark-pdf-fill me-2"></i>Download Complete Proposal PDF Report
+    </a>
+</div>
+{% endblock %}
+

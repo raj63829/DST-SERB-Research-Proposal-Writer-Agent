@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}DST/SERB Research Proposal Writer Agent{% endblock %}
+
+{% block hero %}
+<div class="hero-gradient text-center">
+    <div class="container position-relative z-1">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill mb-3 fw-semibold">
+            <i class="bi bi-stars me-1"></i> Generative AI &amp; NLP Capstone Project
+        </span>
+        <h1 class="hero-title mx-auto mb-3">AI-Based DST/SERB Research Proposal Writer Agent</h1>
+        <p class="hero-subtitle mx-auto mb-4">
+            An intelligent agent leveraging NLP, RAG, and Large Language Models to assist researchers in drafting complete Indian DST / SERB research grant proposals with automated literature retrieval, gap analysis, budget breakdown, Gantt timeline, quality scoring, and PDF export.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'users:register' %}" class="btn btn-primary-gradient btn-lg px-4 py-3">
+                <i class="bi bi-rocket-takeoff me-2"></i>Get Started Free
+            </a>
+            <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg px-4 py-3">
+                <i class="bi bi-box-arrow-in-right me-2"></i>User Login
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 my-4">
+    <div class="col-12 text-center mb-2">
+        <h2 class="fw-bold text-dark">System Architecture &amp; Key Modules</h2>
+        <p class="text-muted">Designed for complete compliance with DST / SERB Grant Application Guidelines</p>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-3 mb-3 fs-3">
+                <i class="bi bi-search-heart"></i>
+            </div>
+            <h5 class="fw-bold">RAG Literature Search</h5>
+            <p class="text-muted small">Retrieves semantically similar papers from the corpus using SentenceTransformers / FAISS dense embeddings &amp; cosine similarity score ranking.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-purple text-white rounded-3 p-3 mb-3 fs-3" style="background: var(--accent-purple);">
+                <i class="bi bi-puzzle"></i>
+            </div>
+            <h5 class="fw-bold">Research Gap Finder</h5>
+            <p class="text-muted small">Analyzes retrieved literature abstracts using NLP limitation extraction rules and LLM prompt context to surface missing research dimensions.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-teal text-white rounded-3 p-3 mb-3 fs-3" style="background: var(--accent-teal);">
+                <i class="bi bi-robot"></i>
+            </div>
+            <h5 class="fw-bold">Proposal Generator</h5>
+            <p class="text-muted small">Generates all 10 standard DST/SERB proposal sections via Gemini/LLM API with robust template fallback for offline operation.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-3 p-3 mb-3 fs-3">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+            <h5 class="fw-bold">Budget Estimator</h5>
+            <p class="text-muted small">Heuristically estimates grant heads (Equipment, Software, Dataset, Travel, Human Resources) with domain-specific scaling and pie chart visual.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-3 p-3 mb-3 fs-3">
+                <i class="bi bi-calendar-range"></i>
+            </div>
+            <h5 class="fw-bold">Gantt Timeline Generator</h5>
+            <p class="text-muted small">Derives a phased month-by-month execution plan rendered both on the interactive web dashboard and as a Matplotlib chart.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="custom-card p-4 h-100">
+            <div class="d-inline-flex align-items-center justify-content-center bg-danger text-white rounded-3 p-3 mb-3 fs-3">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </div>
+            <h5 class="fw-bold">Quality Checker &amp; PDF Export</h5>
+            <p class="text-muted small">Scores proposal readability, objective structure, and completeness out of 100, exporting a formatted PDF via ReportLab.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
